@@ -1,12 +1,10 @@
-# Checkpoint 5: microservices behind an nginx gateway, one shared PostgreSQL, RabbitMQ.
-#   docker compose up -d --build      -> http://localhost:8080
-#   RabbitMQ UI                       -> http://localhost:15672  (guest/guest)
+# Checkpoint 6: every microservice has its own Dockerfile and its own database.
+#   booking-service  -> booking-db    (bookings, known_apartments)
+#   apartment-service-> apartment-db  (apartments, booked_periods)
+# Frequent changes (bookings) travel through RabbitMQ; rare lookups (does apartment X exist?) are direct REST.
 name: booking-microservices
 
-x-db-env: &db-env
-  DB_URL: jdbc:postgresql://db:5432/booking
-  DB_USER: booking
-  DB_PASSWORD: booking
+x-rabbit: &rabbit
   RABBIT_HOST: rabbitmq
 
 services:
@@ -14,42 +12,57 @@ services:
     build: ./gateway
     ports: ["8080:80"]
     depends_on: [frontend, apartment-service, booking-service]
+    restart: unless-stopped
 
   frontend:
     build: ./frontend
+    restart: unless-stopped
 
   apartment-service:
     build: ./services/apartment-service
-    environment: *db-env
+    environment:
+      <<: *rabbit
+      DB_URL: jdbc:postgresql://apartment-db:5432/apartments
+      DB_USER: apartments
+      DB_PASSWORD: apartments
     depends_on:
-      db: { condition: service_healthy }
+      apartment-db: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
 
   booking-service:
     build: ./services/booking-service
     environment:
-      <<: *db-env
+      <<: *rabbit
+      DB_URL: jdbc:postgresql://booking-db:5432/bookings
+      DB_USER: bookings
+      DB_PASSWORD: bookings
       APARTMENT_SERVICE_URL: http://apartment-service:8081
     depends_on:
-      db: { condition: service_healthy }
+      booking-db: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
 
-  db:
+  apartment-db:
     image: postgres:16-alpine
-    environment: { POSTGRES_DB: booking, POSTGRES_USER: booking, POSTGRES_PASSWORD: booking }
-    volumes: [pgdata:/var/lib/postgresql/data]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U booking -d booking"]
-      interval: 5s
-      retries: 10
+    environment: { POSTGRES_DB: apartments, POSTGRES_USER: apartments, POSTGRES_PASSWORD: apartments }
+    volumes: [apartment-data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U apartments"], interval: 5s, retries: 10 }
+
+  booking-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: bookings, POSTGRES_USER: bookings, POSTGRES_PASSWORD: bookings }
+    volumes: [booking-data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U bookings"], interval: 5s, retries: 10 }
 
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
+    hostname: rabbitmq
     ports: ["15672:15672"]
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 10s
-      retries: 10
+    volumes: [rabbit-data:/var/lib/rabbitmq]
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 10s, retries: 10 }
 
 volumes:
-  pgdata:
+  apartment-data:
+  booking-data:
+  rabbit-data:

@@ -1,0 +1,27 @@
+# Each microservice is built and tested on its own, and only when its own folder changes.
+name: Microservices
+
+on:
+  push:
+    paths: ["services/**", ".github/workflows/services.yml"]
+  pull_request:
+    paths: ["services/**"]
+
+jobs:
+  service:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [apartment-service, booking-service]
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17", cache: maven }
+      - name: Test ${{ matrix.service }}
+        run: mvn -B test
+      - name: Build image ${{ matrix.service }}
+        run: docker build -t ${{ matrix.service }}:${{ github.sha }} .
