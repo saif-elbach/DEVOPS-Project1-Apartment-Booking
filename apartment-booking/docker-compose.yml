@@ -1,0 +1,9 @@
+services:
+  apartment-booking:
+    build: .
+    container_name: apartment-booking-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
