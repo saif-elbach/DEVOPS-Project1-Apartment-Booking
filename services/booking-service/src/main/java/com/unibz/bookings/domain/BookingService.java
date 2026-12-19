@@ -43,13 +43,14 @@ public class BookingService {
         if (known.existsById(apartmentId)) return;               // cached: no remote call
         ApartmentClient.ApartmentDto a = apartments.find(apartmentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Apartment not found: " + apartmentId));
-        known.save(new KnownApartment(a.id(), a.name()));
+        known.insertIfAbsent(a.id(), a.name());
     }
 
     @Transactional
     public Booking create(Long apartmentId, String guest, LocalDate start, LocalDate end) {
         validate(start, end);
         requireApartment(apartmentId);
+        known.lockById(apartmentId);   // serialise bookings of this apartment until commit
         if (bookings.overlaps(apartmentId, start, end, null)) {
             throw new ApiException(HttpStatus.CONFLICT, "Apartment is already booked for the specified dates");
         }
@@ -62,6 +63,7 @@ public class BookingService {
     public Booking reschedule(Long id, LocalDate start, LocalDate end) {
         Booking b = get(id);
         validate(start, end);
+        known.lockById(b.getApartmentId());
         if (bookings.overlaps(b.getApartmentId(), start, end, id)) {
             throw new ApiException(HttpStatus.CONFLICT, "New dates conflict with an existing booking");
         }

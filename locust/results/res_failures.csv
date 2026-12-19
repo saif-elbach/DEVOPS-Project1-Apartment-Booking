@@ -1,0 +1,13 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,POST /api/apartments,HTTPError('504 Server Error: Gateway Time-out for url: POST /api/apartments'),10,2026-12-19T23:23:47Z,2026-12-19T23:23:50Z
+GET,GET /api/apartments?from&to (search),HTTPError('502 Server Error: Bad Gateway for url: GET /api/apartments?from&to (search)'),675,2026-12-19T23:23:45Z,2026-12-19T23:24:28Z
+POST,POST /api/bookings,HTTPError('502 Server Error: Bad Gateway for url: POST /api/bookings'),620,2026-12-19T23:24:41Z,2026-12-19T23:25:28Z
+GET,GET /api/apartments?from&to (search),HTTPError('504 Server Error: Gateway Time-out for url: GET /api/apartments?from&to (search)'),48,2026-12-19T23:23:47Z,2026-12-19T23:23:51Z
+POST,POST /api/bookings,HTTPError('504 Server Error: Gateway Time-out for url: POST /api/bookings'),34,2026-12-19T23:24:43Z,2026-12-19T23:24:47Z
+GET,GET /api/apartments,HTTPError('502 Server Error: Bad Gateway for url: GET /api/apartments'),1426,2026-12-19T23:23:45Z,2026-12-19T23:24:28Z
+PUT,PUT /api/bookings/{id},HTTPError('504 Server Error: Gateway Time-out for url: PUT /api/bookings/{id}'),17,2026-12-19T23:24:44Z,2026-12-19T23:24:47Z
+DELETE,DELETE /api/bookings/{id},HTTPError('504 Server Error: Gateway Time-out for url: DELETE /api/bookings/{id}'),12,2026-12-19T23:24:43Z,2026-12-19T23:24:45Z
+DELETE,DELETE /api/bookings/{id},HTTPError('502 Server Error: Bad Gateway for url: DELETE /api/bookings/{id}'),121,2026-12-19T23:24:41Z,2026-12-19T23:25:28Z
+POST,POST /api/apartments,HTTPError('502 Server Error: Bad Gateway for url: POST /api/apartments'),100,2026-12-19T23:23:51Z,2026-12-19T23:24:28Z
+GET,GET /api/apartments,HTTPError('504 Server Error: Gateway Time-out for url: GET /api/apartments'),99,2026-12-19T23:23:47Z,2026-12-19T23:23:51Z
+PUT,PUT /api/bookings/{id},HTTPError('502 Server Error: Bad Gateway for url: PUT /api/bookings/{id}'),127,2026-12-19T23:24:44Z,2026-12-19T23:25:26Z

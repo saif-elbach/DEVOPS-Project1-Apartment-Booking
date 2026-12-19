@@ -1,0 +1,4 @@
+25 stop apartment-service
+56 start apartment-service
+81 stop booking-service
+113 start booking-service

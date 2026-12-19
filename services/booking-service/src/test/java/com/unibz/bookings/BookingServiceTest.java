@@ -51,7 +51,8 @@ class BookingServiceTest {
 
         service.create(2L, "Ben", d1, d4);
 
-        verify(known).save(argThat(k -> k.getId() == 2L && k.getName().equals("Loft")));
+        verify(known).insertIfAbsent(2L, "Loft");
+        verify(known).lockById(2L);
     }
 
     @Test

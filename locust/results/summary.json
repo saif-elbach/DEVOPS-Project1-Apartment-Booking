@@ -1,0 +1,527 @@
+[
+ {
+  "users": 10,
+  "requests": 372,
+  "failures": 0,
+  "rps": 8.26892469537377,
+  "p50": 11.0,
+  "p95": 37.0,
+  "p99": 190.0,
+  "avg": 19.6825608091481,
+  "max": 939.2574449998392,
+  "per_endpoint": {
+   "DELETE /api/bookings/{id}": {
+    "p95": 28.0,
+    "max": 42.1797050000805,
+    "avg": 15.711654166655839,
+    "n": 30
+   },
+   "GET /api/apartments": {
+    "p95": 22.0,
+    "max": 197.35423100019034,
+    "avg": 15.047027425008253,
+    "n": 160
+   },
+   "GET /api/apartments?from&to (search)": {
+    "p95": 25.0,
+    "max": 222.74968700003228,
+    "avg": 13.920275069788362,
+    "n": 86
+   },
+   "POST /api/apartments": {
+    "p95": 29.0,
+    "max": 29.71765500001311,
+    "avg": 11.975288857180592,
+    "n": 14
+   },
+   "POST /api/bookings": {
+    "p95": 75.0,
+    "max": 939.2574449998392,
+    "avg": 45.36328343395858,
+    "n": 53
+   },
+   "PUT /api/bookings/{id}": {
+    "p95": 36.0,
+    "max": 102.16908099982902,
+    "avg": 23.240927103447106,
+    "n": 29
+   }
+  },
+  "cpu": {
+   "gateway": 0.5126086956521739,
+   "booking-service": 11.822608695652175,
+   "apartment-service": 13.226521739130433,
+   "booking-db": 1.1165217391304347,
+   "rabbitmq": 6.0539130434782615,
+   "apartment-db": 1.2191304347826086,
+   "jaeger": 0.23695652173913045,
+   "frontend": 0.0
+  },
+  "mem": {
+   "gateway": 6.5,
+   "booking-service": 438.4,
+   "apartment-service": 469.8,
+   "booking-db": 51.45,
+   "rabbitmq": 125.3,
+   "apartment-db": 63.62,
+   "jaeger": 27.79,
+   "frontend": 3.574
+  },
+  "time_share": {
+   "gateway": 0.0,
+   "apartment-service": 0.0,
+   "booking-service": 0.0
+  },
+  "traces": 0
+ },
+ {
+  "users": 20,
+  "requests": 761,
+  "failures": 0,
+  "rps": 16.951145174106493,
+  "p50": 8.0,
+  "p95": 26.0,
+  "p99": 52.0,
+  "avg": 11.065234398161852,
+  "max": 67.93530200002351,
+  "per_endpoint": {
+   "DELETE /api/bookings/{id}": {
+    "p95": 25.0,
+    "max": 30.576496000094266,
+    "avg": 12.258858120691817,
+    "n": 58
+   },
+   "GET /api/apartments": {
+    "p95": 14.0,
+    "max": 67.93530200002351,
+    "avg": 8.419705596043187,
+    "n": 354
+   },
+   "GET /api/apartments?from&to (search)": {
+    "p95": 18.0,
+    "max": 59.05173999985891,
+    "avg": 9.0887947701913,
+    "n": 161
+   },
+   "POST /api/apartments": {
+    "p95": 15.0,
+    "max": 51.55620999994426,
+    "avg": 9.59434374075735,
+    "n": 27
+   },
+   "POST /api/bookings": {
+    "p95": 38.0,
+    "max": 61.762396999938574,
+    "avg": 19.183615042025206,
+    "n": 119
+   },
+   "PUT /api/bookings/{id}": {
+    "p95": 29.0,
+    "max": 37.51942400003827,
+    "avg": 17.23477133332164,
+    "n": 42
+   }
+  },
+  "cpu": {
+   "gateway": 0.8073913043478261,
+   "booking-service": 7.3426086956521734,
+   "apartment-service": 12.562173913043479,
+   "booking-db": 1.2069565217391305,
+   "rabbitmq": 6.341739130434783,
+   "apartment-db": 1.4017391304347826,
+   "jaeger": 0.3121739130434783,
+   "frontend": 0.0
+  },
+  "mem": {
+   "gateway": 6.652,
+   "booking-service": 443.9,
+   "apartment-service": 468.3,
+   "booking-db": 51.68,
+   "rabbitmq": 172.1,
+   "apartment-db": 65.34,
+   "jaeger": 60.76,
+   "frontend": 3.574
+  },
+  "time_share": {
+   "gateway": 0.0,
+   "apartment-service": 0.0,
+   "booking-service": 0.0
+  },
+  "traces": 0
+ },
+ {
+  "users": 50,
+  "requests": 1896,
+  "failures": 0,
+  "rps": 42.14592617621267,
+  "p50": 5.0,
+  "p95": 19.0,
+  "p99": 110.0,
+  "avg": 9.00451400527384,
+  "max": 151.08996000003572,
+  "per_endpoint": {
+   "DELETE /api/bookings/{id}": {
+    "p95": 15.0,
+    "max": 30.406888000015897,
+    "avg": 9.115438227259306,
+    "n": 110
+   },
+   "GET /api/apartments": {
+    "p95": 12.0,
+    "max": 148.81940700001905,
+    "avg": 7.649550863531406,
+    "n": 894
+   },
+   "GET /api/apartments?from&to (search)": {
+    "p95": 13.0,
+    "max": 151.08996000003572,
+    "avg": 8.627215683379553,
+    "n": 439
+   },
+   "POST /api/apartments": {
+    "p95": 43.0,
+    "max": 50.77295700016293,
+    "avg": 8.867543823522041,
+    "n": 68
+   },
+   "POST /api/bookings": {
+    "p95": 23.0,
+    "max": 96.40979699997843,
+    "avg": 12.850481769234037,
+    "n": 286
+   },
+   "PUT /api/bookings/{id}": {
+    "p95": 17.0,
+    "max": 39.000980999844614,
+    "avg": 11.773569959591487,
+    "n": 99
+   }
+  },
+  "cpu": {
+   "gateway": 1.432173913043478,
+   "booking-service": 12.447826086956523,
+   "apartment-service": 16.895217391304346,
+   "booking-db": 1.451304347826087,
+   "rabbitmq": 6.106521739130434,
+   "apartment-db": 1.8565217391304345,
+   "jaeger": 0.6921739130434783,
+   "frontend": 0.0
+  },
+  "mem": {
+   "gateway": 7.191,
+   "booking-service": 431.3,
+   "apartment-service": 476.4,
+   "booking-db": 52.14,
+   "rabbitmq": 164.2,
+   "apartment-db": 66.35,
+   "jaeger": 136.1,
+   "frontend": 3.574
+  },
+  "time_share": {
+   "gateway": 0.0,
+   "apartment-service": 0.0,
+   "booking-service": 0.0
+  },
+  "traces": 0
+ },
+ {
+  "users": 100,
+  "requests": 3878,
+  "failures": 0,
+  "rps": 86.18062240429761,
+  "p50": 5.0,
+  "p95": 19.0,
+  "p99": 160.0,
+  "avg": 9.427706120162702,
+  "max": 247.5783429999865,
+  "per_endpoint": {
+   "DELETE /api/bookings/{id}": {
+    "p95": 15.0,
+    "max": 21.846211000138283,
+    "avg": 7.354526499984547,
+    "n": 228
+   },
+   "GET /api/apartments": {
+    "p95": 15.0,
+    "max": 243.11514099986198,
+    "avg": 8.197002023486103,
+    "n": 1788
+   },
+   "GET /api/apartments?from&to (search)": {
+    "p95": 16.0,
+    "max": 240.45536300013737,
+    "avg": 9.482828866290536,
+    "n": 890
+   },
+   "POST /api/apartments": {
+    "p95": 76.0,
+    "max": 247.5783429999865,
+    "avg": 14.932132598485994,
+    "n": 132
+   },
+   "POST /api/bookings": {
+    "p95": 29.0,
+    "max": 214.3854519999877,
+    "avg": 12.277794899676891,
+    "n": 618
+   },
+   "PUT /api/bookings/{id}": {
+    "p95": 19.0,
+    "max": 41.50503599998956,
+    "avg": 10.041154198208321,
+    "n": 222
+   }
+  },
+  "cpu": {
+   "gateway": 2.505652173913043,
+   "booking-service": 19.407826086956522,
+   "apartment-service": 26.24478260869565,
+   "booking-db": 2.1591304347826084,
+   "rabbitmq": 8.019130434782609,
+   "apartment-db": 3.1578260869565216,
+   "jaeger": 1.3282608695652174,
+   "frontend": 0.0
+  },
+  "mem": {
+   "gateway": 8.703,
+   "booking-service": 442.9,
+   "apartment-service": 486.8,
+   "booking-db": 55.29,
+   "rabbitmq": 174.7,
+   "apartment-db": 66.78,
+   "jaeger": 320.1,
+   "frontend": 3.574
+  },
+  "time_share": {
+   "gateway": 0.0,
+   "apartment-service": 0.0,
+   "booking-service": 0.0
+  },
+  "traces": 0
+ },
+ {
+  "users": 200,
+  "requests": 6899,
+  "failures": 0,
+  "rps": 172.50915795700152,
+  "p50": 6.0,
+  "p95": 28.0,
+  "p99": 380.0,
+  "avg": 15.61842261516192,
+  "max": 530.2037530000234,
+  "per_endpoint": {
+   "DELETE /api/bookings/{id}": {
+    "p95": 18.0,
+    "max": 45.88125299983403,
+    "avg": 7.600228450280171,
+    "n": 362
+   },
+   "GET /api/apartments": {
+    "p95": 28.0,
+    "max": 530.2037530000234,
+    "avg": 16.630945513924427,
+    "n": 3160
+   },
+   "GET /api/apartments?from&to (search)": {
+    "p95": 23.0,
+    "max": 512.3009399999319,
+    "avg": 15.341158154279945,
+    "n": 1588
+   },
+   "POST /api/apartments": {
+    "p95": 290.0,
+    "max": 499.3175140000403,
+    "avg": 34.39605149152886,
+    "n": 236
+   },
+   "POST /api/bookings": {
+    "p95": 35.0,
+    "max": 376.40895399999863,
+    "avg": 13.893580016393837,
+    "n": 1098
+   },
+   "PUT /api/bookings/{id}": {
+    "p95": 24.0,
+    "max": 61.61162199987302,
+    "avg": 10.356151516487364,
+    "n": 455
+   }
+  },
+  "cpu": {
+   "gateway": 4.881,
+   "booking-service": 26.363,
+   "apartment-service": 34.676,
+   "booking-db": 3.7245,
+   "rabbitmq": 6.9875,
+   "apartment-db": 6.172,
+   "jaeger": 2.9635,
+   "frontend": 0.0
+  },
+  "mem": {
+   "gateway": 12.0,
+   "booking-service": 444.5,
+   "apartment-service": 495.6,
+   "booking-db": 56.15,
+   "rabbitmq": 175.8,
+   "apartment-db": 67.3,
+   "jaeger": 575.3,
+   "frontend": 3.574
+  },
+  "time_share": {
+   "gateway": 0.0,
+   "apartment-service": 0.0,
+   "booking-service": 0.0
+  },
+  "traces": 0
+ },
+ {
+  "users": 400,
+  "requests": 13164,
+  "failures": 0,
+  "rps": 328.89425407262036,
+  "p50": 17.0,
+  "p95": 140.0,
+  "p99": 640.0,
+  "avg": 43.84321736022533,
+  "max": 1126.0774350000702,
+  "per_endpoint": {
+   "DELETE /api/bookings/{id}": {
+    "p95": 39.0,
+    "max": 89.23440200010191,
+    "avg": 13.66310586901088,
+    "n": 710
+   },
+   "GET /api/apartments": {
+    "p95": 170.0,
+    "max": 953.1171090000043,
+    "avg": 49.682073750696354,
+    "n": 6105
+   },
+   "GET /api/apartments?from&to (search)": {
+    "p95": 170.0,
+    "max": 998.5457049999695,
+    "avg": 51.2313644518918,
+    "n": 3149
+   },
+   "POST /api/apartments": {
+    "p95": 680.0,
+    "max": 1126.0774350000702,
+    "avg": 93.19779279324828,
+    "n": 474
+   },
+   "POST /api/bookings": {
+    "p95": 65.0,
+    "max": 679.7512279999864,
+    "avg": 22.47851553518512,
+    "n": 2018
+   },
+   "PUT /api/bookings/{id}": {
+    "p95": 55.0,
+    "max": 134.53224099998806,
+    "avg": 18.753224748583676,
+    "n": 708
+   }
+  },
+  "cpu": {
+   "gateway": 8.9595,
+   "booking-service": 27.7885,
+   "apartment-service": 57.263,
+   "booking-db": 6.1345,
+   "rabbitmq": 8.2085,
+   "apartment-db": 13.502500000000001,
+   "jaeger": 7.1049999999999995,
+   "frontend": 0.0
+  },
+  "mem": {
+   "gateway": 14.19,
+   "booking-service": 444.9,
+   "apartment-service": 739.9,
+   "booking-db": 57.27,
+   "rabbitmq": 184.2,
+   "apartment-db": 69.34,
+   "jaeger": 1121.28,
+   "frontend": 3.574
+  },
+  "time_share": {
+   "gateway": 0.0,
+   "apartment-service": 0.0,
+   "booking-service": 0.0
+  },
+  "traces": 0
+ },
+ {
+  "users": 800,
+  "requests": 13631,
+  "failures": 0,
+  "rps": 340.07761169675695,
+  "p50": 960.0,
+  "p95": 2700.0,
+  "p99": 3900.0,
+  "avg": 1081.5682963098889,
+  "max": 6792.54681999987,
+  "per_endpoint": {
+   "DELETE /api/bookings/{id}": {
+    "p95": 3000.0,
+    "max": 6130.87656499988,
+    "avg": 1695.9452927989225,
+    "n": 557
+   },
+   "GET /api/apartments": {
+    "p95": 2400.0,
+    "max": 4551.614210000025,
+    "avg": 858.5237988645986,
+    "n": 6455
+   },
+   "GET /api/apartments?from&to (search)": {
+    "p95": 2300.0,
+    "max": 4471.096558999989,
+    "avg": 883.0214572718949,
+    "n": 3277
+   },
+   "POST /api/apartments": {
+    "p95": 2600.0,
+    "max": 5142.636493999817,
+    "avg": 967.3292858542221,
+    "n": 734
+   },
+   "POST /api/bookings": {
+    "p95": 3800.0,
+    "max": 6792.54681999987,
+    "avg": 1809.2538730035044,
+    "n": 1996
+   },
+   "PUT /api/bookings/{id}": {
+    "p95": 3300.0,
+    "max": 6082.59800299993,
+    "avg": 1701.7860382810452,
+    "n": 612
+   }
+  },
+  "cpu": {
+   "gateway": 9.8235,
+   "booking-service": 23.099,
+   "apartment-service": 67.17949999999999,
+   "booking-db": 7.12,
+   "rabbitmq": 8.836,
+   "apartment-db": 17.4875,
+   "jaeger": 4.704,
+   "frontend": 0.0
+  },
+  "mem": {
+   "gateway": 23.58,
+   "booking-service": 473.3,
+   "apartment-service": 867.3,
+   "booking-db": 57.86,
+   "rabbitmq": 179.6,
+   "apartment-db": 69.54,
+   "jaeger": 1552.384,
+   "frontend": 3.574
+  },
+  "time_share": {
+   "gateway": 0.0,
+   "apartment-service": 0.0,
+   "booking-service": 0.0
+  },
+  "traces": 0
+ }
+]

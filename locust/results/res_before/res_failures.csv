@@ -1,0 +1,7 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,GET /api/apartments?from&to (search),HTTPError('502 Server Error: Bad Gateway for url: GET /api/apartments?from&to (search)'),180,2026-12-19T23:18:45Z,2026-12-19T23:19:29Z
+POST,POST /api/bookings,HTTPError('502 Server Error: Bad Gateway for url: POST /api/bookings'),217,2026-12-19T23:19:41Z,2026-12-19T23:20:26Z
+GET,GET /api/apartments,HTTPError('502 Server Error: Bad Gateway for url: GET /api/apartments'),323,2026-12-19T23:18:45Z,2026-12-19T23:19:29Z
+DELETE,DELETE /api/bookings/{id},HTTPError('502 Server Error: Bad Gateway for url: DELETE /api/bookings/{id}'),72,2026-12-19T23:19:41Z,2026-12-19T23:20:26Z
+POST,POST /api/apartments,HTTPError('502 Server Error: Bad Gateway for url: POST /api/apartments'),43,2026-12-19T23:18:49Z,2026-12-19T23:19:29Z
+PUT,PUT /api/bookings/{id},HTTPError('502 Server Error: Bad Gateway for url: PUT /api/bookings/{id}'),112,2026-12-19T23:19:46Z,2026-12-19T23:20:25Z
