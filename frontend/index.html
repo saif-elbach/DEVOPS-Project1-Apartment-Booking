@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apartment Booking</title>
+<style>
+  :root { --ink:#1d2330; --muted:#667085; --line:#e4e7ec; --accent:#2f6fed; --ok:#12805c; --err:#c0362c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#f6f7f9; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:16px 28px; display:flex; align-items:baseline; gap:16px; }
+  header h1 { font-size:20px; margin:0; }
+  header a { color:var(--muted); font-size:13px; }
+  main { max-width:1100px; margin:24px auto; padding:0 20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  section.wide { grid-column:1 / -1; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  form { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+  label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:4px; }
+  input, select { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; min-width:140px; }
+  button { font:inherit; padding:8px 14px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--err); border:1px solid var(--line); padding:4px 10px; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  #msg { position:fixed; right:20px; bottom:20px; padding:10px 14px; border-radius:8px; color:#fff; display:none; max-width:420px; }
+  #msg.ok { background:var(--ok); } #msg.err { background:var(--err); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Apartment Booking</h1>
+  <span style="color:var(--muted);font-size:13px">microservices edition <a href="/swagger-ui.html">API docs (Swagger)</a>middot; via gateway</span>
+</header>
+<main>
+  <section>
+    <h2>Host: add an apartment</h2>
+    <form id="aptForm">
+      <label>Name <input name="name" required placeholder="Sunny loft"></label>
+      <label>Address <input name="address" required placeholder="Via Roma 1, Bolzano"></label>
+      <button>Add apartment</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Guest: find free apartments</h2>
+    <form id="searchForm">
+      <label>From <input type="date" name="from" required></label>
+      <label>To <input type="date" name="to" required></label>
+      <button>Search</button>
+    </form>
+    <table id="searchTable" hidden><thead><tr><th>#</th><th>Name</th><th>Address</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section>
+    <h2>Guest: book a stay</h2>
+    <form id="bookForm">
+      <label>Apartment <select name="apartmentId" id="aptSelect" required></select></label>
+      <label>Guest name <input name="guestName" required placeholder="Anna"></label>
+      <label>Check-in <input type="date" name="startDate" required></label>
+      <label>Check-out <input type="date" name="endDate" required></label>
+      <button>Book</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Guest: reschedule a booking</h2>
+    <form id="moveForm">
+      <label>Booking # <input type="number" name="id" min="1" required></label>
+      <label>New check-in <input type="date" name="startDate" required></label>
+      <label>New check-out <input type="date" name="endDate" required></label>
+      <button>Reschedule</button>
+    </form>
+  </section>
+
+  <section class="wide">
+    <h2>Apartments</h2>
+    <table id="aptTable"><thead><tr><th>#</th><th>Name</th><th>Address</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="wide">
+    <h2>Bookings</h2>
+    <table id="bookTable"><thead><tr><th>#</th><th>Apartment</th><th>Guest</th><th>Check-in</th><th>Check-out</th><th></th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+<div id="msg"></div>
+
+<script>
+const API = "/api";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(text, ok = true) {
+  const m = $("#msg"); m.textContent = text; m.className = ok ? "ok" : "err"; m.style.display = "block";
+  clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = "none", 3500);
+}
+
+async function call(method, url, body) {
+  const res = await fetch(API + url, {
+    method, headers: body ? {"Content-Type": "application/json"} : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || data.error || res.statusText);
+  return data;
+}
+
+const formData = f => Object.fromEntries(new FormData(f).entries());
+let apartments = [];
+
+async function refresh() {
+  apartments = await call("GET", "/apartments");
+  $("#aptTable tbody").innerHTML = apartments.map(a =>
+    `<tr><td>${a.id}</td><td>${esc(a.name)}</td><td>${esc(a.address)}</td>
+     <td><button class="ghost" data-del-apt="${a.id}">Delete</button></td></tr>`).join("");
+  $("#aptSelect").innerHTML = apartments.map(a => `<option value="${a.id}">#${a.id} ${esc(a.name)}</option>`).join("");
+  const names = Object.fromEntries(apartments.map(a => [a.id, a.name]));
+  const bookings = await call("GET", "/bookings");
+  $("#bookTable tbody").innerHTML = bookings.map(b =>
+    `<tr><td>${b.id}</td><td>${esc(names[b.apartmentId] ?? b.apartmentId)}</td><td>${esc(b.guestName)}</td>
+     <td>${b.startDate}</td><td>${b.endDate}</td>
+     <td><button class="ghost" data-del-booking="${b.id}">Cancel</button></td></tr>`).join("");
+}
+
+function handle(form, fn) {
+  $(form).addEventListener("submit", async e => {
+    e.preventDefault();
+    try { await fn(formData(e.target)); e.target.reset(); await refresh(); }
+    catch (err) { toast(err.message, false); }
+  });
+}
+
+handle("#aptForm", async d => { const a = await call("POST", "/apartments", d); toast(`Apartment #${a.id} created`); });
+handle("#bookForm", async d => {
+  const b = await call("POST", "/bookings", {...d, apartmentId: Number(d.apartmentId)});
+  toast(`Booking #${b.id} confirmed`);
+});
+handle("#moveForm", async d => {
+  await call("PUT", `/bookings/${d.id}`, {startDate: d.startDate, endDate: d.endDate});
+  toast(`Booking #${d.id} rescheduled`);
+});
+$("#searchForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = formData(e.target);
+  try {
+    const free = await call("GET", `/apartments?from=${d.from}&to=${d.to}`);
+    const t = $("#searchTable"); t.hidden = false;
+    t.querySelector("tbody").innerHTML = free.length
+      ? free.map(a => `<tr><td>${a.id}</td><td>${esc(a.name)}</td><td>${esc(a.address)}</td></tr>`).join("")
+      : `<tr><td colspan="3">No apartment is free for the whole range.</td></tr>`;
+  } catch (err) { toast(err.message, false); }
+});
+document.addEventListener("click", async e => {
+  const apt = e.target.dataset.delApt, bk = e.target.dataset.delBooking;
+  try {
+    if (apt) { await call("DELETE", `/apartments/${apt}`); toast(`Apartment #${apt} deleted`); }
+    if (bk) { await call("DELETE", `/bookings/${bk}`); toast(`Booking #${bk} cancelled`); }
+    if (apt || bk) await refresh();
+  } catch (err) { toast(err.message, false); }
+});
+refresh().catch(err => toast(err.message, false));
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+# Workflow 1: build the application, run the unit tests, build the Docker image.
+name: Build & Test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apartment-booking
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build and run unit tests
+        run: mvn -B test
+
+      - name: Publish test report
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: JUnit results
+          path: apartment-booking/target/surefire-reports/*.xml
+          reporter: java-junit
+
+      - name: Upload surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: apartment-booking/target/surefire-reports/
+
+  docker-image:
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build -t apartment-booking:${{ github.sha }} apartment-booking
+      - name: Smoke test the image
+        run: |
+          docker run -d --name app -p 8080:8080 apartment-booking:${{ github.sha }}
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8080/actuator/health && break
+            sleep 2
+          done
+          curl -fs http://localhost:8080/api/apartments
+          echo "### Docker image apartment-booking:${{ github.sha }} built and healthy" >> $GITHUB_STEP_SUMMARY

@@ -1,36 +1,59 @@
 package com.unibz.booking.controller;
+
 import com.unibz.booking.dto.BookingDto;
+import com.unibz.booking.dto.BookingUpdateDto;
 import com.unibz.booking.entity.Booking;
 import com.unibz.booking.service.BookingService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.time.LocalDate;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
 import java.util.List;
 
+@Tag(name = "Bookings", description = "Guests reserve, reschedule and cancel stays")
 @RestController
 @RequestMapping("/api/bookings")
 public class BookingController {
     private final BookingService service;
+
     public BookingController(BookingService service) { this.service = service; }
 
+    @Operation(summary = "Book an apartment for a date range (endDate exclusive)")
+    @ApiResponse(responseCode = "201", description = "Created")
+    @ApiResponse(responseCode = "400", description = "Invalid body or endDate not after startDate")
+    @ApiResponse(responseCode = "404", description = "Apartment not found")
+    @ApiResponse(responseCode = "409", description = "Dates overlap an existing booking")
     @PostMapping
     public ResponseEntity<Booking> create(@Valid @RequestBody BookingDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.createBooking(dto));
+        Booking saved = service.createBooking(dto);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(saved.getId()).toUri();
+        return ResponseEntity.created(location).body(saved);
     }
+
+    @Operation(summary = "List all bookings")
     @GetMapping
-    public ResponseEntity<List<Booking>> list() { return ResponseEntity.ok(service.getAllBookings()); }
+    public List<Booking> list() { return service.getAllBookings(); }
+
+    @Operation(summary = "Get one booking")
+    @ApiResponse(responseCode = "404", description = "Booking not found")
     @GetMapping("/{id}")
-    public ResponseEntity<Booking> get(@PathVariable Long id) { return ResponseEntity.ok(service.getBookingById(id)); }
+    public Booking get(@PathVariable Long id) { return service.getBookingById(id); }
+
+    @Operation(summary = "Reschedule a booking")
+    @ApiResponse(responseCode = "200", description = "Updated")
+    @ApiResponse(responseCode = "404", description = "Booking not found")
+    @ApiResponse(responseCode = "409", description = "New dates overlap another booking")
     @PutMapping("/{id}")
-    public ResponseEntity<Booking> update(
-            @PathVariable Long id,
-            @RequestParam(value = "from", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-            @RequestParam(value = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-        return ResponseEntity.ok(service.updateBooking(id, from, to));
-    }
+    public Booking update(@PathVariable Long id, @Valid @RequestBody BookingUpdateDto dto) { return service.updateBooking(id, dto); }
+
+    @Operation(summary = "Cancel a booking")
+    @ApiResponse(responseCode = "204", description = "Cancelled")
+    @ApiResponse(responseCode = "404", description = "Booking not found")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) { service.cancelBooking(id); return ResponseEntity.noContent().build(); }
 }

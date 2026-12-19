@@ -93,41 +93,26 @@ Once the application is running, open Swagger UI:
 
 ## 🚀 Getting Started
 
-### Prerequisites
-
-- Java 17
-- Maven
-
-### Clone the repository
+Web address: **http://localhost:8080** (web forms), **http://localhost:8080/swagger-ui.html** (API docs).
 
 ```bash
 git clone https://github.com/saif-elbach/DEVOPS-Project1-Apartment-Booking.git
-cd DEVOPS-Project1-Apartment-Booking
+cd DEVOPS-Project1-Apartment-Booking/apartment-booking
+docker compose up -d --build   # start app + PostgreSQL
+docker compose down            # stop (data kept in volume "pgdata")
+mvn test                       # run the tests
 ```
 
-### Build & package
-
-```bash
-mvn clean package
-```
-
-### Run the application
-
-```bash
-mvn spring-boot:run
-```
-
-The API will be available at `http://localhost:8080`.
+See [documentation/RUNNING.md](documentation/RUNNING.md) for details and
+[documentation/openapi.yaml](documentation/openapi.yaml) for the API specification.
 
 ---
 
 ## 💾 Persistence
 
-Data is stored using **embedded H2 in file mode**, so it survives application restarts.
-
-```
-./data/bookingdb.mv.db
-```
+In Docker Compose the data lives in **PostgreSQL** with the named volume `pgdata`, so it
+survives `docker compose down` / `up`. Run outside Docker, the app falls back to an
+embedded H2 file database in `./data`.
 
 ---
 
@@ -146,7 +131,8 @@ The overlap collision invariant is tested and enforced through:
 |------------|---------|
 | Java 17 | Language |
 | Spring Boot 3 | Application framework |
-| H2 Database | Embedded file-based persistence |
+| PostgreSQL 16 | Database in Docker Compose (named volume) |
+| H2 Database | Local/test database |
 | Swagger / OpenAPI | API documentation |
 | Maven | Build tool |
 

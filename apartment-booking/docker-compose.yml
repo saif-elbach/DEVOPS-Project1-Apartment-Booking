@@ -1,9 +1,44 @@
+# Checkpoint 3: application + PostgreSQL with a named, persistent volume.
+#   start:  docker compose up -d --build
+#   stop:   docker compose down          (data is kept in the "pgdata" volume)
+#   wipe:   docker compose down -v       (also deletes the volume)
 services:
-  apartment-booking:
+  db:
+    image: postgres:16-alpine
+    container_name: booking-db
+    environment:
+      POSTGRES_DB: booking
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: booking
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booking -d booking"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  app:
     build: .
+    image: apartment-booking:latest
     container_name: apartment-booking-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/booking
+      SPRING_DATASOURCE_USERNAME: booking
+      SPRING_DATASOURCE_PASSWORD: booking
     ports:
       - "8080:8080"
-    volumes:
-      - ./data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
     restart: unless-stopped
+
+volumes:
+  pgdata:

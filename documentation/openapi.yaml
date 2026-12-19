@@ -1,0 +1,395 @@
+openapi: 3.0.1
+info:
+  title: Apartment Booking API
+  description: "Hosts list apartments; guests search availability and book non-overlapping\
+    \ stays. Errors use the body {timestamp, status, error, message}."
+  version: 1.0.0
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+tags:
+- name: Apartments
+  description: Hosts manage apartment listings; guests search availability
+- name: Bookings
+  description: "Guests reserve, reschedule and cancel stays"
+paths:
+  /api/bookings/{id}:
+    get:
+      tags:
+      - Bookings
+      summary: Get one booking
+      operationId: get
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "404":
+          description: Booking not found
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Booking'
+    put:
+      tags:
+      - Bookings
+      summary: Reschedule a booking
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingUpdateDto'
+        required: true
+      responses:
+        "409":
+          description: New dates overlap another booking
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Booking'
+        "200":
+          description: Updated
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Booking'
+        "404":
+          description: Booking not found
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Booking'
+    delete:
+      tags:
+      - Bookings
+      summary: Cancel a booking
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: Cancelled
+        "404":
+          description: Booking not found
+  /api/apartments/{id}:
+    get:
+      tags:
+      - Apartments
+      summary: Get one apartment
+      operationId: get_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "404":
+          description: Apartment not found
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Apartment'
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Apartment'
+    put:
+      tags:
+      - Apartments
+      summary: Replace an apartment's name and address
+      operationId: update_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApartmentDto'
+        required: true
+      responses:
+        "404":
+          description: Apartment not found
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Apartment'
+        "200":
+          description: Updated
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Apartment'
+    delete:
+      tags:
+      - Apartments
+      summary: Delete an apartment and its bookings
+      operationId: delete_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "404":
+          description: Apartment not found
+        "204":
+          description: Deleted
+  /api/bookings:
+    get:
+      tags:
+      - Bookings
+      summary: List all bookings
+      operationId: list
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+    post:
+      tags:
+      - Bookings
+      summary: Book an apartment for a date range (endDate exclusive)
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingDto'
+        required: true
+      responses:
+        "404":
+          description: Apartment not found
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Booking'
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Booking'
+        "400":
+          description: Invalid body or endDate not after startDate
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Booking'
+        "409":
+          description: Dates overlap an existing booking
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Booking'
+  /api/apartments:
+    get:
+      tags:
+      - Apartments
+      summary: List apartments; with from/to only those free for the whole range
+      operationId: list_1
+      parameters:
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Apartment'
+        "400":
+          description: to is not after from
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Apartment'
+    post:
+      tags:
+      - Apartments
+      summary: Create an apartment
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApartmentDto'
+        required: true
+      responses:
+        "400":
+          description: name or address missing
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Apartment'
+        "201":
+          description: Created; Location header points to the new apartment
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Apartment'
+  /api/apartments/{id}/bookings:
+    get:
+      tags:
+      - Apartments
+      summary: List the bookings of an apartment (its calendar)
+      operationId: bookings
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+  /api/apartments/search:
+    get:
+      tags:
+      - Apartments
+      summary: Deprecated alias of GET /api/apartments?from=&to=
+      operationId: search
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Apartment'
+      deprecated: true
+components:
+  schemas:
+    BookingUpdateDto:
+      required:
+      - endDate
+      - startDate
+      type: object
+      properties:
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        guestName:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        apartmentId:
+          type: integer
+          format: int64
+    ApartmentDto:
+      required:
+      - address
+      - name
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+    Apartment:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        address:
+          type: string
+    BookingDto:
+      required:
+      - apartmentId
+      - endDate
+      - guestName
+      - startDate
+      type: object
+      properties:
+        apartmentId:
+          type: integer
+          format: int64
+        guestName:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date

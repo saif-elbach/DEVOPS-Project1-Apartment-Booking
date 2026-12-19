@@ -1,24 +1,16 @@
-# Stage 1: Build the application using Maven
+# Stage 1: build the jar with Maven (dependencies cached in their own layer)
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
-
-# Copy pom.xml first to cache dependencies
 COPY pom.xml .
-RUN mvn dependency:go-offline
-
-# Copy source code and build the JAR
+RUN mvn -B -q dependency:go-offline
 COPY src ./src
-RUN mvn clean package -DskipTests
+RUN mvn -B -q clean package -DskipTests
 
-# Stage 2: Create a lightweight runtime image
+# Stage 2: small runtime image, non-root user
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-
-# Copy the built JAR from the build stage
+RUN addgroup -S app && adduser -S app -G app && mkdir -p /app/data && chown app:app /app/data
 COPY --from=build /app/target/*.jar app.jar
-
-# Expose the default Spring Boot / web port
+USER app
 EXPOSE 8080
-
-# Run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]
