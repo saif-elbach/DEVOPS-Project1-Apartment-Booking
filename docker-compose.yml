@@ -1,17 +1,23 @@
-# Checkpoint 6: every microservice has its own Dockerfile and its own database.
+# Checkpoint 6/7: every microservice has its own Dockerfile and its own database.
 #   booking-service  -> booking-db    (bookings, known_apartments)
 #   apartment-service-> apartment-db  (apartments, booked_periods)
+# Traces: http://localhost:16686 (Jaeger).
 # Frequent changes (bookings) travel through RabbitMQ; rare lookups (does apartment X exist?) are direct REST.
 name: booking-microservices
 
 x-rabbit: &rabbit
   RABBIT_HOST: rabbitmq
+  # Checkpoint 7: OpenTelemetry Java agent -> Jaeger (OTLP over HTTP)
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_METRICS_EXPORTER: none
+  OTEL_LOGS_EXPORTER: none
 
 services:
   gateway:
     build: ./gateway
     ports: ["8080:80"]
-    depends_on: [frontend, apartment-service, booking-service]
+    depends_on: [frontend, apartment-service, booking-service, jaeger]
     restart: unless-stopped
 
   frontend:
@@ -22,6 +28,7 @@ services:
     build: ./services/apartment-service
     environment:
       <<: *rabbit
+      OTEL_SERVICE_NAME: apartment-service
       DB_URL: jdbc:postgresql://apartment-db:5432/apartments
       DB_USER: apartments
       DB_PASSWORD: apartments
@@ -34,6 +41,7 @@ services:
     build: ./services/booking-service
     environment:
       <<: *rabbit
+      OTEL_SERVICE_NAME: booking-service
       DB_URL: jdbc:postgresql://booking-db:5432/bookings
       DB_USER: bookings
       DB_PASSWORD: bookings
@@ -61,6 +69,13 @@ services:
     ports: ["15672:15672"]
     volumes: [rabbit-data:/var/lib/rabbitmq]
     healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 10s, retries: 10 }
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports: ["16686:16686"]   # Jaeger UI
+    restart: unless-stopped
 
 volumes:
   apartment-data:
