@@ -13,7 +13,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("SELECT COUNT(b) > 0 FROM Booking b " +
            "WHERE b.apartment.id = :apartmentId " +
-           "AND b.startDate < :endDate AND b.endDate > :startDate " +
+           "AND b.startDate <= :endDate AND b.endDate >= :startDate " +
            "AND (:excludeBookingId IS NULL OR b.id != :excludeBookingId)")
     boolean hasOverlappingBooking(@Param("apartmentId") Long apartmentId,
                                   @Param("startDate") LocalDate startDate,
